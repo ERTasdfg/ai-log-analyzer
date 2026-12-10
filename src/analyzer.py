@@ -1,6 +1,6 @@
 import csv
+import json
 from pathlib import Path
-
 
 REQUIRED_COLUMNS = {
     "request_id",
@@ -23,9 +23,9 @@ def load_logs(file_path):
     logs = []
 
     with path.open(
-        "r",
-        encoding="utf-8-sig",
-        newline=""
+            "r",
+            encoding="utf-8-sig",
+            newline=""
     ) as file:
         reader = csv.DictReader(file)
 
@@ -56,19 +56,20 @@ def load_logs(file_path):
             logs.append(row)
 
     return logs
+
+
 def analyze_logs(logs):
     seen_request_ids = set()
     duplicate_request_ids = set()
     invalid_request_ids = set()
-
     valid_request_count = 0
     success_count = 0
     total_success_tokens = 0
     total_latency_ms = 0
-
     model_count = {}
     failed_request_ids = []
-
+    slow_request_ids = []
+    max_latency_request = None
     for log in logs:
         request_id = log["request_id"]
         user = log["user"]
@@ -76,23 +77,38 @@ def analyze_logs(logs):
         status = log["status"]
         tokens = log["tokens"]
         latency_ms = log["latency_ms"]
-        if request_id in seen_request:
-          
-
-        # 第二步：记录第一次出现的request_id
-
-        # 第三步：检查记录是否合法
-
-        # 第四步：统计有效请求数量和延迟
-
-        # 第五步：统计模型数量
-
-        # 第六步：分别处理成功和失败请求
-
-    # 第七步：安全计算成功率
-
-    # 第八步：安全计算平均延迟
-
+        if request_id in seen_request_ids:
+            duplicate_request_ids.add(request_id)
+            continue
+        seen_request_ids.add(request_id)
+        if not request_id or not user or not model or tokens < 0 or latency_ms < 0:
+            invalid_request_ids.add(request_id)
+            continue
+        if (
+                max_latency_request is None
+                or latency_ms > max_latency_request["latency_ms"]
+        ):
+            max_latency_request = {
+                "request_id": request_id,
+                "latency_ms": latency_ms
+            }
+        valid_request_count += 1
+        total_latency_ms += latency_ms
+        model_count[model] = model_count.get(model, 0) + 1
+        if latency_ms >= 800:
+            slow_request_ids.append(request_id)
+        if status == 200:
+            success_count += 1
+            total_success_tokens += tokens
+        else:
+            failed_request_ids.append(request_id)
+    if valid_request_count > 0:
+        success_rate = round((success_count * 100) / valid_request_count, 2)
+        average_latency_ms = round(total_latency_ms / valid_request_count, 2)
+    else:
+        success_rate = 0.0
+        average_latency_ms = 0.0
+    slow_request_count = len(slow_request_ids)
     report = {
         "valid_request_count": valid_request_count,
         "duplicate_request_ids": sorted(duplicate_request_ids),
@@ -103,7 +119,30 @@ def analyze_logs(logs):
         "total_success_tokens": total_success_tokens,
         "average_latency_ms": average_latency_ms,
         "model_count": model_count,
-        "failed_request_ids": failed_request_ids
+        "failed_request_ids": failed_request_ids,
+        "slow_request_ids": slow_request_ids,
+        "slow_request_count": slow_request_count,
+        "max_latency_request": max_latency_request
     }
 
     return report
+
+
+def save_report(report, output_path):
+    path = Path(output_path)
+
+    path.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    with path.open(
+            "w",
+            encoding="utf-8"
+    ) as file:
+        json.dump(
+            report,
+            file,
+            ensure_ascii=False,
+            indent=2
+        )
