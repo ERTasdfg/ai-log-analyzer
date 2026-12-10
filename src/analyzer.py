@@ -56,3 +56,54 @@ def load_logs(file_path):
             logs.append(row)
 
     return logs
+def analyze_logs(logs):
+    seen_request_ids = set()
+    duplicate_request_ids = set()
+    invalid_request_ids = set()
+
+    valid_request_count = 0
+    success_count = 0
+    total_success_tokens = 0
+    total_latency_ms = 0
+
+    model_count = {}
+    failed_request_ids = []
+
+    for log in logs:
+        request_id = log["request_id"]
+        user = log["user"]
+        model = log["model"]
+        status = log["status"]
+        tokens = log["tokens"]
+        latency_ms = log["latency_ms"]
+        if request_id in seen_request:
+          
+
+        # 第二步：记录第一次出现的request_id
+
+        # 第三步：检查记录是否合法
+
+        # 第四步：统计有效请求数量和延迟
+
+        # 第五步：统计模型数量
+
+        # 第六步：分别处理成功和失败请求
+
+    # 第七步：安全计算成功率
+
+    # 第八步：安全计算平均延迟
+
+    report = {
+        "valid_request_count": valid_request_count,
+        "duplicate_request_ids": sorted(duplicate_request_ids),
+        "invalid_request_ids": sorted(invalid_request_ids),
+        "success_count": success_count,
+        "failure_count": valid_request_count - success_count,
+        "success_rate": success_rate,
+        "total_success_tokens": total_success_tokens,
+        "average_latency_ms": average_latency_ms,
+        "model_count": model_count,
+        "failed_request_ids": failed_request_ids
+    }
+
+    return report
