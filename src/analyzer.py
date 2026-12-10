@@ -1,1 +1,58 @@
-"""AI API日志读取与分析模块。"""
+import csv
+from pathlib import Path
+
+
+REQUIRED_COLUMNS = {
+    "request_id",
+    "user",
+    "model",
+    "status",
+    "tokens",
+    "latency_ms"
+}
+
+
+def load_logs(file_path):
+    path = Path(file_path)
+
+    if not path.exists():
+        raise FileNotFoundError(
+            f"找不到输入文件：{path}"
+        )
+
+    logs = []
+
+    with path.open(
+        "r",
+        encoding="utf-8-sig",
+        newline=""
+    ) as file:
+        reader = csv.DictReader(file)
+
+        actual_columns = set(reader.fieldnames or [])
+        missing_columns = REQUIRED_COLUMNS - actual_columns
+
+        if missing_columns:
+            missing_text = ", ".join(sorted(missing_columns))
+            raise ValueError(
+                f"CSV缺少必需字段：{missing_text}"
+            )
+
+        for line_number, row in enumerate(reader, start=2):
+            row["request_id"] = row["request_id"].strip()
+            row["user"] = row["user"].strip()
+            row["model"] = row["model"].strip()
+
+            try:
+                row["status"] = int(row["status"])
+                row["tokens"] = int(row["tokens"])
+                row["latency_ms"] = int(row["latency_ms"])
+
+            except ValueError as error:
+                raise ValueError(
+                    f"CSV第{line_number}行包含无效数字"
+                ) from error
+
+            logs.append(row)
+
+    return logs

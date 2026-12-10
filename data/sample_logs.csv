@@ -1,0 +1,9 @@
+request_id,user,model,status,tokens,latency_ms
+r001,alice,chat,200,320,850
+r002,bob,embedding,200,120,210
+r003,alice,chat,500,0,1300
+r002,bob,embedding,200,120,210
+r004,carol,rerank,200,80,420
+r005,bob,chat,200,450,980
+r006,carol,chat,404,0,300
+r007,alice,embedding,200,150,-5
