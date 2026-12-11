@@ -28,6 +28,15 @@ ai-log-analyzer/
 ├── main.py
 ├── README.md
 └── .gitignore
+├── requirements.txt
+```
+
+## 安装依赖
+
+激活虚拟环境后安装项目依赖：
+
+```cmd
+python -m pip install -r requirements.txt
 ```
 
 ## 运行项目
