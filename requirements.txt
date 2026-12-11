@@ -1,1 +1,2 @@
 pytest==9.2.0
+fastapi[standard]==0.167.0
