@@ -58,7 +58,7 @@ def load_logs(file_path):
     return logs
 
 
-def analyze_logs(logs):
+def analyze_logs(logs, slow_threshold=800):
     seen_request_ids = set()
     duplicate_request_ids = set()
     invalid_request_ids = set()
@@ -95,7 +95,7 @@ def analyze_logs(logs):
         valid_request_count += 1
         total_latency_ms += latency_ms
         model_count[model] = model_count.get(model, 0) + 1
-        if latency_ms >= 800:
+        if latency_ms >= slow_threshold:
             slow_request_ids.append(request_id)
         if status == 200:
             success_count += 1
